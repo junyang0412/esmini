@@ -1,6 +1,8 @@
 pipeline:
   id: pipeline_junyang0412_esmini_build_d428
   name: pipeline_junyang0412_esmini_build_d428
+  env:
+    GIT_LFS_SKIP_SMUDGE: "1"
   stages:
     - name: Build and Test
       id: build_and_test
