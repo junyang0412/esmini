@@ -1,0 +1,47 @@
+pipeline:
+  id: pipeline_junyang0412_esmini_build_d428
+  name: pipeline_junyang0412_esmini_build_d428
+  stages:
+    - name: Build and Test
+      id: build_and_test
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      clone:
+        enabled: true
+      cache:
+        enabled: true
+      steps:
+        - name: Install Dependencies
+          id: install_deps
+          run:
+            shell: bash
+            script: |-
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq cmake ninja-build g++ libgl1-mesa-dev libxrandr-dev libxinerama-dev
+        - name: Build
+          id: build
+          run:
+            shell: bash
+            script: |-
+              git submodule update --init --quiet
+              mkdir -p build
+              cd build
+              cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DUSE_OSG=False -DUSE_SUMO=False -DUSE_OSI=False ..
+              cmake --build . -j --config Release
+        - name: Test
+          id: test
+          run:
+            shell: bash
+            script: |-
+              CI=true
+              mkdir -p .harness/reports
+              cd build
+              ctest --output-on-failure --output-junit ../.harness/reports/junit.xml
+            report:
+              type: junit
+              paths:
+                - .harness/reports/junit.xml
+  tags:
+    onboarding: "true"
